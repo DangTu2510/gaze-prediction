@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả dự đoán - Gaze Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f9c74f;
+            --danger: #f94144;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .image-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .image-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .image-card {
+            text-align: center;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .image-card h3 {
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .image-card img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .results-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .results-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .gaze-results {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .eye-result {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .eye-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .gaze-vector {
+            font-family: monospace;
+            background: var(--light-gray);
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        
+        .legend {
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .green {
+            background-color: #00b894;
+        }
+        
+        .blue {
+            background-color: #0984e3;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn-outline {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--light);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .accuracy-note {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(76, 201, 240, 0.1);
+            border-left: 4px solid var(--success);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-line"></i> Kết quả dự đoán hướng nhìn</h1>
+            <p>Hệ thống đã phân tích hình ảnh và dự đoán hướng nhìn thành công</p>
+        </header>
+        
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-images"></i> So sánh hình ảnh</h2>
+            
+            <div class="image-comparison">
+                <div class="image-card">
+                    <h3><i class="fas fa-file-upload"></i> Hình ảnh gốc</h3>
+                    <img src="data:image/png;base64,{{ uploaded_img_data }}" alt="Hình ảnh gốc">
+                </div>
+                
+                <div class="image-card">
+                    <h3><i class="fas fa-project-diagram"></i> Kết quả phân tích</h3>
+                    <img src="data:image/png;base64,{{ result_img_data }}" alt="Kết quả phân tích">
+                </div>
+            </div>
+            
+            <div class="results-section">
+                <div class="gaze-results">
+                    <h3 class="card-title"><i class="fas fa-eye"></i> Kết quả dự đoán</h3>
+                    
+                    {% if preds.left %}
+                    <div class="eye-result">
+                        <div class="eye-title"><i class="fas fa-eye"></i> Mắt trái</div>
+                        <div class="gaze-vector">
+                            Vector: [{{ preds.left[0][0]|round(4) }}, {{ preds.left[0][1]|round(4) }}, {{ preds.left[0][2]|round(4) }}]
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if preds.right %}
+                    <div class="eye-result">
+                        <div class="eye-title"><i class="fas fa-eye"></i> Mắt phải</div>
+                        <div class="gaze-vector">
+                            Vector: [{{ preds.right[0][0]|round(4) }}, {{ preds.right[0][1]|round(4) }}, {{ preds.right[0][2]|round(4) }}]
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="accuracy-note">
+                        <i class="fas fa-info-circle"></i> <strong>Lưu ý về độ chính xác:</strong> 
+                        Kết quả dự đoán có thể thay đổi tùy thuộc vào chất lượng hình ảnh và điều kiện ánh sáng.
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <h3 class="card-title"><i class="fas fa-info-circle"></i> Chú thích</h3>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="color-box green"></div>
+                            <span>Hộp giới hạn mắt</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="color-box blue"></div>
+                            <span>Vector hướng nhìn dự đoán</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4><i class="fas fa-lightbulb"></i> Giải thích kết quả</h4>
+                        <p>Vector hướng nhìn [X, Y, Z] biểu thị phương nhìn của mắt:</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>X: Hướng ngang (trái/phải)</li>
+                            <li>Y: Hướng dọc (lên/xuống)</li>
+                            <li>Z: Hướng chiều sâu (vào/ra)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <a href="/" class="btn">
+                    <i class="fas fa-upload"></i> Tải ảnh khác
+                </a>
+                <a href="#" class="btn btn-outline" onclick="window.print()">
+                    <i class="fas fa-print"></i> In kết quả
+                </a>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 Gaze Prediction System | Powered by CNN AI Model</p>
+        </footer>
+    </div>
+</body>
+</html>
